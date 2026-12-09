@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c9402a">
+<title>I tuoi allenamenti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: il cartellino del programma che l'allenatore consegna all'atleta, chiaro a bordo pista.
+   IDEA: un taccuino di allenamento settimana per settimana, con la seduta di oggi in evidenza.
+   PICTURE: la lista delle sedute della settimana, ognuna una card che si apre.
+   COLOUR and TYPE: bianco, inchiostro, rosso pista come accento; Barlow Condensed per titoli, Inter per testo.
+   LAYOUT: una colonna da telefono, larga al massimo 760px anche su computer. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121519);--ink:light-dark(#15181c,#eceef1);--mut:light-dark(#5b636c,#a3abb4);--panel:light-dark(#f3f4f5,#1b1f24);--line:light-dark(#dde0e3,#2c323a);--acc:light-dark(#c9402a,#ff7a5c);--gold:light-dark(#a87a00,#e0b040)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:0 max(4vw,14px) 60px}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--acc);color:#fff;padding:22px max(4vw,14px) 18px}
+header .in{max-width:760px;margin:auto}
+header small{display:block;font-size:14px;opacity:.9}
+h1{font-size:clamp(30px,7vw,44px);text-wrap:balance;margin:4px 0}
+header p{margin:6px 0 0;font-size:15px;opacity:.95;max-width:65ch}
+.wtabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:thin}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus,select:focus{outline:3px solid var(--acc);outline-offset:1px}
+.wtabs button{flex:0 0 auto;min-width:92px;line-height:1.2;padding:6px 12px}
+.wtabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.wtabs small{display:block;font-weight:400;font-size:12px}
+.whead{background:var(--panel);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.ses{border:1.5px solid var(--line);border-left:6px solid var(--line);border-radius:8px;margin:0 0 10px}
+.ses.corsa{border-left-color:var(--acc)}.ses.palestra{border-left-color:var(--ink)}.ses.test,.ses.gara{border-left-color:var(--gold)}
+.ses.oggi{box-shadow:0 0 0 3px var(--acc)}
+.ses.fatto{opacity:.72}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:56px}
+summary::-webkit-details-marker{display:none}
+.dd{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;line-height:1.05}
+.dd small{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:12px;color:var(--mut)}
+.tt{font-weight:600;line-height:1.3}
+.tt small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.ck{font-size:20px;color:var(--acc);min-width:1em}
+.sbody{padding:0 14px 14px;border-top:1px solid var(--line)}
+.sbody h4{font-family:"Barlow Condensed",sans-serif;font-size:17px;margin:12px 0 4px;color:var(--acc)}
+.sbody ul{margin:0;padding-left:1.1em}.sbody li{margin:3px 0}
+.sub{color:var(--mut);font-size:14px}
+.logrow{display:grid;grid-template-columns:auto minmax(0,9em) minmax(0,1fr);gap:10px;align-items:end;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+@media(max-width:600px){.logrow{grid-template-columns:auto minmax(0,1fr)}.logrow .ln{grid-column:1/-1}}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.chk{flex-direction:row;align-items:center;gap:10px;min-height:44px}
+.chk input{width:22px;height:22px}
+input[type=text],select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+.rest{color:var(--mut);font-size:14px;padding:6px 14px 6px 20px}
+h3{font-size:22px;margin:22px 0 6px}
+.report{background:var(--panel);border-radius:10px;padding:16px;margin-top:24px}
+.report .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.report a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:#1f9d55;color:#fff;font-weight:600;text-decoration:none}
+textarea{min-height:120px;resize:vertical;font-size:14px}
+.gloss{font-size:13px;color:var(--mut);margin-top:16px}
+.empty{padding:40px 0}
+</style>
+</head>
+<body>
+<header><div class="in"><small id="hSmall">Programma di allenamento</small><h1 id="hTitle">I tuoi allenamenti</h1><p id="hSub"></p></div></header>
+<main>
+  <div id="app"><p class="empty">Caricamento del programma...</p></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GIORNI=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
+const z=n=>String(n).padStart(2,'0');
+const ymd=t=>`${t.getFullYear()}-${z(t.getMonth()+1)}-${z(t.getDate())}`;
+const addD=(t,n)=>{const x=new Date(t);x.setDate(x.getDate()+n);return x};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const dIdx=g=>['lun','mar','mer','gio','ven','sab','dom'].indexOf(String(g||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').slice(0,3));
+const fmt=(t,o)=>t.toLocaleDateString('it-IT',o||{day:'numeric',month:'short'});
+
+async function decode(h){
+  const b=h.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'==='.slice((b.length+3)%4));
+  const u=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(s).text())}
+
+let P=null,W=[],wk=null,key='',log={};
+const openK=new Set(),closedK=new Set();
+function loadLog(){try{log=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){log={}}}
+function saveLog(){try{localStorage.setItem(key,JSON.stringify(log))}catch(e){}}
+
+function weekOfToday(){if(!P.i)return 0;const d=Math.floor((today()-new Date(P.i+'T00:00:00'))/864e5);return d<0?0:Math.min(W.length-1,Math.floor(d/7))}
+
+function render(){
+  const st=P.i?new Date(P.i+'T00:00:00'):null,tY=ymd(today());
+  let h='<div class="wtabs" role="group" aria-label="Settimane">'+W.map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="${i===wk}">Sett. ${i+1}<small>${st?fmt(addD(st,7*i)):esc(w.tema||'')}</small></button>`).join('')+'</div>';
+  const w=W[wk]||{};
+  h+=`<div class="whead"><b>Settimana ${wk+1}</b>${w.tema?' · '+esc(w.tema):''}${w.km?' · '+esc(w.km)+' km di corsa':''}</div>`;
+  const G=(w.giorni||[]).map((g,i)=>({g,i,d:dIdx(g.giorno)})).sort((x,y)=>(x.d<0?9:x.d)-(y.d<0?9:y.d));
+  let last=-1;
+  for(const {g,i,d} of G){
+    if(d>last+1){const r=GIORNI.slice(last+1,d).join(', ');if(r)h+=`<div class="rest">Riposo: ${r}</div>`}if(d>=0)last=d;
+    const date=st&&d>=0?addD(st,7*wk+d):null,k=`w${wk+1}-g${i}`,lg=log[k]||{},isT=date&&ymd(date)===tY;
+    const tipo=['corsa','palestra','test','gara'].includes(g.tipo)?g.tipo:'corsa';
+    const open=openK.has(k)||(isT&&!closedK.has(k));
+    h+=`<details class="ses ${tipo}${isT?' oggi':''}${lg.fatto?' fatto':''}"${open?' open':''} data-k="${k}"><summary><div class="dd">${esc(g.giorno||'')}<small>${date?fmt(date):''}${isT?' · oggi':''}</small></div><div class="tt">${esc(g.titolo||'')}<small>${esc(tipo)}${g.durata?' · '+esc(g.durata)+' min':''}</small></div><div class="ck">${lg.fatto?'✓':''}</div></summary><div class="sbody">${g.obiettivo?'<p class="sub">'+esc(g.obiettivo)+'</p>':''}`;
+    for(const pt of g.parti||[])h+=`<h4>${esc(pt.nome||'')}</h4><ul>${(pt.righe||[]).map(r=>'<li>'+esc(r)+'</li>').join('')}</ul>`;
+    if(g.note)h+=`<p class="sub">${esc(g.note)}</p>`;
+    h+=`<div class="logrow"><label class="chk"><input type="checkbox" data-f="fatto"${lg.fatto?' checked':''}>Fatta</label><label>Fatica (RPE 1-10)<select data-f="rpe"><option value="">—</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${lg.rpe==n?' selected':''}>${n}</option>`).join('')}</select></label><label class="ln">Note<input type="text" data-f="nota" value="${esc(lg.nota||'')}" placeholder="sensazioni, carichi usati, dolori"></label></div></div></details>`}
+  if(G.length&&last<6)h+=`<div class="rest">Riposo: ${GIORNI.slice(last+1).join(', ')}</div>`;
+  if(!G.length)h+='<p class="sub">Nessuna seduta in questa settimana.</p>';
+  const pl=P.p;
+  if(wk===W.length-1){if(pl.test&&pl.test.length)h+='<h3>Test a fine blocco</h3><ul>'+pl.test.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';if(pl.segnali&&pl.segnali.length)h+='<h3>Quando ridurre il carico</h3><ul>'+pl.segnali.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
+  h+=`<section class="report"><h3 style="margin-top:0">Resoconto per ${esc(P.c||'il tuo allenatore')}</h3><p class="sub">Segna le sedute come fatte, con fatica e note: restano salvate su questo telefono. A fine settimana manda il resoconto.</p><textarea id="rep" readonly aria-label="Resoconto"></textarea><div class="bar"><button type="button" id="bCopy">Copia resoconto</button><a class="btn" id="bWa" href="#" target="_blank" rel="noopener">Invia su WhatsApp</a></div><p class="sub" id="cMsg" aria-live="polite"></p></section>`;
+  const sg=pl.sigle&&typeof pl.sigle==='object'?Object.entries(pl.sigle):[];
+  h+=`<p class="gloss">${sg.map(([k,v])=>'<b>'+esc(k)+'</b> = '+esc(v)).join(' · ')}${sg.length?'<br>':''}RPE = fatica percepita da 1 (nulla) a 10 (massima).</p>`;
+  $('app').innerHTML=h;updRep()}
+
+function report(){const L=[`Resoconto ${P.a||''} · ${P.p.titolo||'Blocco '+(P.n||'')}`];
+  W.forEach((w,wi)=>{(w.giorni||[]).forEach((g,i)=>{const lg=log[`w${wi+1}-g${i}`];if(!lg)return;L.push(`Sett. ${wi+1} ${g.giorno} · ${g.titolo||''}: ${lg.fatto?'fatta':'non fatta'}${lg.rpe?', RPE '+lg.rpe:''}${lg.nota?', '+lg.nota:''}`)})});
+  if(L.length===1)L.push('Nessuna seduta segnata finora.');return L.join('\n')}
+function updRep(){const t=report();const r=$('rep');if(r)r.value=t;const a=$('bWa');if(a)a.href='https://wa.me/'+(P.t?String(P.t).replace(/\D/g,''):'')+'?text='+encodeURIComponent(t)}
+
+$('app').addEventListener('click',async e=>{const b=e.target.closest('.wtabs button');if(b){wk=+b.dataset.w;render();return}
+  if(e.target.id==='bCopy'){try{await navigator.clipboard.writeText(report());$('cMsg').textContent='Copiato: incollalo nel messaggio.'}catch(err){$('rep').select();$('cMsg').textContent='Seleziona il testo e copialo.'}}});
+$('app').addEventListener('change',e=>{const det=e.target.closest('details.ses');if(!det||!e.target.dataset.f)return;const k=det.dataset.k,v={};
+  for(const el of det.querySelectorAll('[data-f]'))v[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;log[k]=v;saveLog();
+  det.classList.toggle('fatto',!!v.fatto);det.querySelector('.ck').textContent=v.fatto?'✓':'';updRep()});
+document.addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matches('details.ses')){const k=t.dataset.k;if(t.open){openK.add(k);closedK.delete(k)}else{openK.delete(k);closedK.add(k)}}},true);
+
+async function start(){const h=location.hash.slice(1);
+  if(!h){$('app').innerHTML='<p class="empty">Questo indirizzo mostra un programma di allenamento solo se apri il link completo che ti ha mandato il tuo allenatore.</p>';return}
+  try{P=await decode(h);if(!P||!P.p||!Array.isArray(P.p.settimane))throw 0}
+  catch(e){$('app').innerHTML='<p class="empty">Il link sembra incompleto. Chiedi al tuo allenatore di rimandartelo, e copialo per intero.</p>';return}
+  W=P.p.settimane;key='allen:'+(P.a||'')+':'+(P.n||'')+':'+(P.i||'');loadLog();wk=weekOfToday();
+  document.title=(P.a?P.a+' · ':'')+'Allenamenti';
+  $('hSmall').textContent=(P.a?P.a+' · ':'')+'Blocco '+(P.n||1)+(P.i?' · dal '+fmt(new Date(P.i+'T00:00:00'),{day:'numeric',month:'long'}):'');
+  $('hTitle').textContent=P.p.titolo||'I tuoi allenamenti';$('hSub').textContent=P.p.obiettivo||'';
+  render();const el=document.querySelector('.ses.oggi');if(el)el.scrollIntoView({block:'center'})}
+window.addEventListener('hashchange',start);
+start();
+}
+</script>
+</body>
+</html>
