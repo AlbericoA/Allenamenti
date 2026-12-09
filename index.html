@@ -96,7 +96,7 @@ function render(){
   const st=P.i?new Date(P.i+'T00:00:00'):null,tY=ymd(today());
   let h='<div class="wtabs" role="group" aria-label="Settimane">'+W.map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="${i===wk}">Sett. ${i+1}<small>${st?fmt(addD(st,7*i)):esc(w.tema||'')}</small></button>`).join('')+'</div>';
   const w=W[wk]||{};
-  h+=`<div class="whead"><b>Settimana ${wk+1}</b>${w.tema?' · '+esc(w.tema):''}${w.km?' · '+esc(w.km)+' km di corsa':''}</div>`;
+  h+=`<div class="whead"><b>Settimana ${wk+1}</b>${w.tema?' · '+esc(w.tema):''}${w.km?' · '+esc(w.km)+' km di corsa':''}${wk===0&&Array.isArray(P.p.principi)&&P.p.principi.length?'<details style="margin-top:6px"><summary class="sub" style="cursor:pointer">Perché è costruito così</summary><ul class="sub">'+P.p.principi.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':''}</div>`;
   const s0=st?(st.getDay()+6)%7:0,nm=k=>GIORNI[(s0+k)%7],rng=(x,y)=>Array.from({length:Math.max(0,y-x)},(_,k)=>nm(x+k)).join(', ');
   const G=(w.giorni||[]).map((g,i)=>{const d0=dIdx(g.giorno);return {g,i,d:d0<0?-1:(d0-s0+7)%7}}).sort((x,y)=>(x.d<0?9:x.d)-(y.d<0?9:y.d));
   let last=-1;
