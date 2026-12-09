@@ -97,10 +97,11 @@ function render(){
   let h='<div class="wtabs" role="group" aria-label="Settimane">'+W.map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="${i===wk}">Sett. ${i+1}<small>${st?fmt(addD(st,7*i)):esc(w.tema||'')}</small></button>`).join('')+'</div>';
   const w=W[wk]||{};
   h+=`<div class="whead"><b>Settimana ${wk+1}</b>${w.tema?' · '+esc(w.tema):''}${w.km?' · '+esc(w.km)+' km di corsa':''}</div>`;
-  const G=(w.giorni||[]).map((g,i)=>({g,i,d:dIdx(g.giorno)})).sort((x,y)=>(x.d<0?9:x.d)-(y.d<0?9:y.d));
+  const s0=st?(st.getDay()+6)%7:0,nm=k=>GIORNI[(s0+k)%7],rng=(x,y)=>Array.from({length:Math.max(0,y-x)},(_,k)=>nm(x+k)).join(', ');
+  const G=(w.giorni||[]).map((g,i)=>{const d0=dIdx(g.giorno);return {g,i,d:d0<0?-1:(d0-s0+7)%7}}).sort((x,y)=>(x.d<0?9:x.d)-(y.d<0?9:y.d));
   let last=-1;
   for(const {g,i,d} of G){
-    if(d>last+1){const r=GIORNI.slice(last+1,d).join(', ');if(r)h+=`<div class="rest">Riposo: ${r}</div>`}if(d>=0)last=d;
+    if(d>last+1){const r=rng(last+1,d);if(r)h+=`<div class="rest">Riposo: ${r}</div>`}if(d>=0)last=d;
     const date=st&&d>=0?addD(st,7*wk+d):null,k=`w${wk+1}-g${i}`,lg=log[k]||{},isT=date&&ymd(date)===tY;
     const tipo=['corsa','palestra','test','gara'].includes(g.tipo)?g.tipo:'corsa';
     const open=openK.has(k)||(isT&&!closedK.has(k));
@@ -108,7 +109,7 @@ function render(){
     for(const pt of g.parti||[])h+=`<h4>${esc(pt.nome||'')}</h4><ul>${(pt.righe||[]).map(r=>'<li>'+esc(r)+'</li>').join('')}</ul>`;
     if(g.note)h+=`<p class="sub">${esc(g.note)}</p>`;
     h+=`<div class="logrow"><label class="chk"><input type="checkbox" data-f="fatto"${lg.fatto?' checked':''}>Fatta</label><label>Fatica (RPE 1-10)<select data-f="rpe"><option value="">—</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${lg.rpe==n?' selected':''}>${n}</option>`).join('')}</select></label><label class="ln">Note<input type="text" data-f="nota" value="${esc(lg.nota||'')}" placeholder="sensazioni, carichi usati, dolori"></label></div></div></details>`}
-  if(G.length&&last<6)h+=`<div class="rest">Riposo: ${GIORNI.slice(last+1).join(', ')}</div>`;
+  if(G.length&&last<6)h+=`<div class="rest">Riposo: ${rng(last+1,7)}</div>`;
   if(!G.length)h+='<p class="sub">Nessuna seduta in questa settimana.</p>';
   const pl=P.p;
   if(wk===W.length-1){if(pl.test&&pl.test.length)h+='<h3>Test a fine blocco</h3><ul>'+pl.test.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';if(pl.segnali&&pl.segnali.length)h+='<h3>Quando ridurre il carico</h3><ul>'+pl.segnali.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
